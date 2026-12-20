@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ring, logo with context %}
+{% from "_art.html" import scene, spot, hobby_badge with context %}
+{% block title %}Do your hobbies make you happier?{% endblock %}
+
+{% block content %}
+{# The hero opens like a scroll: two lacquer rollers and paper that unrolls on load #}
+<section class="scroll-hero" aria-label="Introduction">
+  <div class="roller" aria-hidden="true"></div>
+  <div class="paper">
+    <div class="paper-inner">
+      <span class="seal">{{ logo("seal") }}</span>
+      <p class="label" style="margin-top:14px">Hobby planner · Happiness Index</p>
+      <h1>Do your hobbies <em>really</em> make you happier?</h1>
+      <p class="lead">Izenthri fits your hobbies into your week, asks a few gentle questions each evening,
+        and shows you, with honest numbers, how they change the way you feel.</p>
+      <div class="row" style="justify-content:center">
+        <a class="btn btn-lg" href="{{ url_for('register') }}">Begin your journey</a>
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('login') }}">Log in</a>
+      </div>
+      <p class="hand" style="margin:26px 0 0">30 seconds a day · free</p>
+    </div>
+    <div style="margin:-10px 0 0">{{ scene("day") }}</div>
+  </div>
+  <div class="roller" aria-hidden="true"></div>
+</section>
+
+<section class="section-title reveal">
+  <p class="label">How it works</p>
+  <h2>Three small habits, one clear answer</h2>
+</section>
+
+<section class="features center">
+  <div class="card reveal">
+    <div class="feature-art">{{ spot("calendar") }}</div>
+    <h3>A plan that fits your week</h3>
+    <p>Tap when you're free. Each session gets a practice step made for your hobby, your level and your goal.</p>
+  </div>
+  <div class="card reveal">
+    <div class="feature-art">{{ spot("checkin") }}</div>
+    <h3>A quiet daily check-in</h3>
+    <p>A few taps each evening, plus a one-minute check-up every two weeks, based on the WHO-5 well-being index.</p>
+  </div>
+  <div class="card reveal">
+    <div class="feature-art">{{ spot("report") }}</div>
+    <h3>An honest report</h3>
+    <p>Built-in checks spot rushed or careless answers, so your Before and After reflects how you really feel.</p>
+  </div>
+</section>
+
+<section class="section-title reveal">
+  <p class="label">Works for any hobby</p>
+  <h2>Your hobby, your plan</h2>
+  <p class="muted">Plans and questions adapt to what you love, from guitar to gardening.</p>
+  <div class="hobby-cloud">
+    {% for cat, name, tone in [("instrument", "Guitar", ""), ("running", "Running", "gold"), ("art", "Painting", "ink"),
+                               ("reading", "Reading", "matcha"), ("yoga", "Yoga", ""), ("coding", "Coding", "gold"),
+                               ("cooking", "Cooking", "ink"), ("chess", "Chess", "matcha"), ("photography", "Photography", ""),
+                               ("dance", "Dance", "gold"), ("language", "Languages", "ink"), ("gardening", "Gardening", "matcha")] %}
+      <div class="item">{{ hobby_badge(cat, "lg", tone) }}<span>{{ name }}</span></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="preview reveal" aria-hidden="true" style="margin-top:72px">
+  <div class="row between">
+    <div>
+      <div class="label">A 4-week report</div>
+      <div class="big" style="margin-top:10px">58 → 74</div>
+      <div class="up small" style="margin-top:6px">+16 · Meaningful improvement</div>
+    </div>
+    <div class="row" style="gap:22px">
+      {{ ring(71, 92, 8, "c-happy", "Happiness") }}
+      {{ ring(66, 92, 8, "c-satisfy", "Satisfaction") }}
+      {{ ring(84, 92, 8, "c-motivate", "Motivation") }}
+    </div>
+  </div>
+  <hr style="margin:22px 0 16px">
+  <p class="small ink2" style="margin:0"><span class="hand" style="font-size:1.15rem">Coach:</span>
+    On days you go running, you rate your day <strong>11 points higher</strong>. Keep it at least 3 times a week.</p>
+</section>
+
+<section class="center reveal" style="margin:72px 0 20px">
+  <h2 style="font-size:2rem">Start with one hobby.</h2>
+  <p class="muted">You'll have a plan in under two minutes.</p>
+  <a class="btn btn-lg" href="{{ url_for('register') }}">Create your free account</a>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Fade sections in as they scroll into view
+  const watcher = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("seen"); watcher.unobserve(e.target); }
+  }), { threshold: 0.15 });
+  document.querySelectorAll(".reveal").forEach(el => watcher.observe(el));
+</script>
+{% endblock %}

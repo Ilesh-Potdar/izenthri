@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ring, session_row with context %}
+{% from "_art.html" import scene, spot, hobby_badge, mini_face with context %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+{% set first = session.name.split(' ')[0] %}
+<section class="card hello-card">
+  <div class="text">
+    <p class="label">{{ today_text|nice_date('%A, %d %B') }}</p>
+    <h1>{{ 'Nice work' if request.args.get('done') else {'morning': 'Good morning', 'day': 'Good afternoon', 'night': 'Good evening'}[time_of_day] }}, {{ first }}.</h1>
+    <p class="muted small" style="margin-bottom:18px">Your last 7 days</p>
+    <div class="week-strip">
+      {% for d in week_days %}
+        <div class="day-dot {{ 'today' if d.today }}" title="{{ d.value|round|int if d.value is not none else 'No check-in' }}">
+          <span class="dot {{ 'lv' ~ d.level if d.level }}">{% if d.level %}{{ mini_face(d.level) }}{% endif %}</span>{{ d.label }}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {{ scene(time_of_day) }}
+</section>
+
+{% if not hobbies %}
+  {# No active plan: finished, or still setting up #}
+  <div class="card cta-card">
+    <div>
+      <h2>{{ 'Finish setting up your plan' if setup_url else 'Ready for your next plan?' }}</h2>
+      <p class="muted" style="margin:0">{{ 'A few taps left.' if setup_url else 'Pick hobbies for the next few weeks and keep tracking how they make you feel.' }}</p>
+    </div>
+    <a class="btn" href="{{ setup_url or url_for('start_hobbies') }}">{{ 'Continue setup' if setup_url else 'Start a new plan' }}</a>
+  </div>
+{% elif not today_checkin or checkup_due %}
+  <div class="card cta-card">
+    <div>
+      <h2>{{ "Today's check-in" if not today_checkin else 'Your 2-week check-up' }}</h2>
+      <p class="muted" style="margin:0">
+        {% if checkup_due %}About 1 minute: today includes your 2-week check-up.{% else %}{{ "A few" if sessions else "4" }} quick questions, under a minute. Best in the evening.{% endif %}
+      </p>
+    </div>
+    <a class="btn btn-lg" href="{{ url_for('checkin') }}">Start →</a>
+  </div>
+{% endif %}
+
+{% if coach_note %}
+  <div class="card note mt">
+    <div class="spark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></div>
+    <div><p class="label" style="margin-bottom:4px">{{ 'Your coach (AI)' if ai_on else 'Your coach' }}</p><p>{{ coach_note }}</p></div>
+  </div>
+{% endif %}
+
+<div class="grid g3 mt">
+  <section class="card span2">
+    <div class="row between" style="margin-bottom:4px">
+      <h2 style="margin:0">Today</h2>
+      <a class="small" href="{{ url_for('plan_page') }}">Full plan →</a>
+    </div>
+    {% if sessions %}
+      <div class="divide">{% for s in sessions %}{{ session_row(s, 'home', today_text) }}{% endfor %}</div>
+    {% else %}
+      <div class="row" style="margin:10px 0 0;flex-wrap:nowrap">{{ spot("empty", "spot-sm") }}<p class="muted" style="margin:0">No sessions today. Enjoy the rest.</p></div>
+    {% endif %}
+    {% if upcoming %}
+      <p class="label" style="margin:22px 0 2px">Coming up</p>
+      <div class="divide">
+        {% for s in upcoming %}
+          <div class="session">
+            <div class="when">{{ s.session_date|nice_date('%a') }}<small>{{ s.start_time }}</small></div>
+            {{ hobby_badge(s.hobby_category or 'other', 'sm', 'paper') }}
+            <div class="what"><strong>{{ s.hobby_name }}</strong><p>{{ s.plan_text }}</p></div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>This week</h2>
+    {% if week.n %}
+      <div class="center" style="margin:6px 0 20px">{{ ring(week.happiness_index, 140, 10, 'c-index', 'Happiness Index') }}</div>
+      <div class="stack">
+        {% for key, label, cls in [('happiness', 'Happiness', 'c-happy'), ('satisfaction', 'Satisfaction', 'c-satisfy'), ('motivation', 'Motivation', 'c-motivate')] %}
+          <div class="metric {{ cls }}">
+            <div class="top"><span><span class="swatch"></span>&nbsp; {{ label }}</span><strong>{{ week[key]|round|int }}</strong></div>
+            <div class="bar"><span style="width: {{ week[key] }}%"></span></div>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="tiny muted" style="margin:16px 0 0">Average of {{ week.n }} check-in{{ 's' if week.n != 1 }} this week · {{ band(week.happiness_index) }}</p>
+    {% else %}
+      <div class="empty"><div class="feature-art">{{ spot("checkin") }}</div>Your scores appear after your first check-in.</div>
+    {% endif %}
+  </section>
+</div>
+
+<div class="grid g4 mt">
+  <div class="card stat"><div class="label">Streak</div><div class="big num" style="margin-top:8px">{{ streak }}</div><div class="small muted">day{{ 's' if streak != 1 }} in a row</div></div>
+  <div class="card stat"><div class="label">Sessions done</div><div class="big num" style="margin-top:8px">{{ follow }}%</div><div class="small muted">last 30 days</div></div>
+  <div class="card stat"><div class="label">Next check-up</div><div class="big num" style="margin-top:8px">{{ 'Today' if checkup_due else checkup_in }}</div><div class="small muted">{{ '' if checkup_due else 'days' }}</div></div>
+  <div class="card stat">
+    <div class="label">Report</div>
+    {% if report_in is not none %}
+      <div class="big num" style="margin-top:8px">{{ report_in }}</div><div class="small muted">days to go</div>
+    {% elif latest_report %}
+      <div style="margin-top:12px"><a class="btn btn-ghost btn-sm" href="{{ url_for('report_detail', report_id=latest_report.id) }}">Open latest</a></div>
+    {% else %}
+      <div class="big" style="margin-top:8px">–</div>
+    {% endif %}
+  </div>
+</div>
+
+<section class="card mt">
+  <div class="row between" style="margin-bottom:10px">
+    <h2 style="margin:0">Last 30 days</h2>
+    <span class="small muted">Happiness Index · 7-day average</span>
+  </div>
+  <div class="chart-box"><canvas id="trend"></canvas></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+  fetch("{{ url_for('api_trend') }}").then(r => r.json()).then(data => drawTrend("trend", data));
+</script>
+{% endblock %}

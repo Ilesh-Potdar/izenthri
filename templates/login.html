@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import logo with context %}
+{% from "_art.html" import scene with context %}
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<div class="auth">
+  <span class="seal">{{ logo("seal") }}</span>
+  <h1>Welcome back</h1>
+  <p class="sub">Log in to continue your plan.</p>
+  <form method="post" class="card banner-card">
+    {{ scene("night") }}
+    <div class="body">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field"><span>Email</span>
+      <input type="email" name="email" value="{{ email or '' }}" required autofocus autocomplete="email">
+    </label>
+    <label class="field"><span>Password</span>
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button class="btn btn-block btn-lg">Log in</button>
+    </div>
+  </form>
+  <p class="center small muted mt">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_art.html" import spot, hobby_badge with context %}
+{% from "_macros.html" import steps_bar with context %}
+{% block title %}Your plan{% endblock %}
+
+{% block content %}
+<div class="narrow wizard" style="max-width:720px">
+  {{ steps_bar(step) }}
+  <div class="row between" style="align-items:flex-end;flex-wrap:nowrap">
+    <div>
+  <p class="label">Step 4 of 4</p>
+  <h1>Here's your plan</h1>
+    </div>
+    {{ spot("plan", "spot-sm") }}
+  </div>
+  <p class="lead">
+    {% for h in drafts %}{{ h.name }}{{ ', ' if not loop.last }}{% endfor %} ·
+    {{ drafts[0].start_date|nice_date('%d %b') }} to {{ drafts[0].end_date|nice_date('%d %b') }}.
+    Each session has its own practice step{{ ', written by AI for your goal' if ai_on else '' }}.
+  </p>
+
+  {% for s in short %}
+    <div class="flash flash-error" style="margin-bottom:16px">
+      Only {{ s.got }} of {{ s.wanted }} {{ s.name }} sessions fit into your free time.
+      <a href="{{ url_for('start_time') }}" style="margin-left:4px">Add more free time</a>
+    </div>
+  {% endfor %}
+
+  {% for week_no, rows in weeks.items() %}
+    <section class="card {{ 'mt' if not loop.first }}">
+      <div class="row between" style="margin-bottom:6px">
+        <h2 style="margin:0">Week {{ week_no }}</h2>
+        <span class="small muted">{{ rows|length }} session{{ 's' if rows|length != 1 }}</span>
+      </div>
+      <div class="divide">
+        {% for s in rows %}
+          <div class="session">
+            <div class="when">{{ s.session_date|nice_date('%a') }}<small>{{ s.session_date|nice_date('%d %b') }} · {{ s.start_time }}</small></div>
+            {{ hobby_badge(s.hobby_category or 'other', 'sm') }}
+            <div class="what"><strong>{{ s.hobby_name }}</strong><p>{{ s.plan_text }}</p></div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% else %}
+    <div class="card empty">No sessions fit into your free time. <a href="{{ url_for('start_time') }}">Choose more free time</a>.</div>
+  {% endfor %}
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="wizard-actions">
+      <div class="row">
+        <a class="btn btn-quiet" href="{{ url_for('start_time') }}">← Back</a>
+        <button class="btn btn-ghost" name="action" value="regenerate">Rebuild plan</button>
+      </div>
+      {% if weeks %}<button class="btn btn-accent btn-lg" name="action" value="confirm">Start my plan</button>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

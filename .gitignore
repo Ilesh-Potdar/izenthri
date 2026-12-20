@@ -1,0 +1,17 @@
+# Secrets - never upload
+.env
+client_secret.json
+*.pem
+
+# Local database (contains user data)
+izenthri.db
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/

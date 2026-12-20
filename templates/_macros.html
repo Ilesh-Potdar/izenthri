@@ -1,0 +1,103 @@
+{% from "_art.html" import hobby_badge %}
+{# _macros.html: small reusable pieces of HTML ("macros" are like functions for templates).
+   Use them with:  {% from "_macros.html" import ring, face with context %}  #}
+
+{# The Izenthri logo: a red seal (like a Japanese hanko stamp) with an ensō, the Zen
+   brush circle that stands for calm and wholeness. Drawn in SVG, no image file needed. #}
+{% macro logo(cls="logo") -%}
+<svg class="{{ cls }}" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+  <rect x="1" y="1" width="38" height="38" rx="10" fill="#9b2c1f"/>
+  <rect x="3.5" y="3.5" width="33" height="33" rx="8" stroke="#f3dcc0" stroke-opacity=".35" stroke-width="1"/>
+  <path d="M27.8 13.2A10 10 0 1 0 29.6 22" stroke="#fbf3e3" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="29.4" cy="17.2" r="1.5" fill="#d9b066"/>
+</svg>
+{%- endmacro %}
+
+{# A circular score from 0 to 100. cls picks the colour (c-index, c-happy, ...) #}
+{% macro ring(value, size=132, stroke=10, cls="c-index", caption="") -%}
+{% set r = (size - stroke) / 2 %}
+{% set circumference = 2 * 3.14159 * r %}
+{% set v = value if value is not none else 0 %}
+<div class="ring {{ cls }}" style="width:{{ size }}px;height:{{ size }}px;--full:{{ circumference }};--offset:{{ circumference * (1 - v / 100) }}">
+  <svg width="{{ size }}" height="{{ size }}" aria-hidden="true">
+    <circle class="track" cx="{{ size/2 }}" cy="{{ size/2 }}" r="{{ r }}" fill="none" stroke-width="{{ stroke }}"/>
+    <circle class="value" cx="{{ size/2 }}" cy="{{ size/2 }}" r="{{ r }}" fill="none" stroke-width="{{ stroke }}"
+            stroke-dasharray="{{ circumference }}" stroke-dashoffset="{{ circumference * (1 - v / 100) }}"/>
+  </svg>
+  <div class="inside">
+    <div class="big" style="font-size: {{ size / 3.6 }}px">{{ value|round|int if value is not none else '–' }}</div>
+    {% if caption %}<div class="tiny muted">{{ caption }}</div>{% endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{# A simple line face. n = 1 (very sad) ... 5 (very happy) #}
+{% macro face(n) -%}
+{% set mouth = {1: "M8 17.5 Q12 13.5 16 17.5", 2: "M8.5 16.5 Q12 14.8 15.5 16.5", 3: "M8.5 15.5 L15.5 15.5",
+                4: "M8.5 14.8 Q12 17.2 15.5 14.8", 5: "M8 14 Q12 19 16 14"}[n] %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+  <circle cx="12" cy="12" r="10"/>
+  <circle cx="9" cy="9.5" r=".9" fill="currentColor" stroke="none"/>
+  <circle cx="15" cy="9.5" r=".9" fill="currentColor" stroke="none"/>
+  <path d="{{ mouth }}"/>
+</svg>
+{%- endmacro %}
+
+{# The progress line at the top of the setup wizard #}
+{% macro steps_bar(step, total=4) -%}
+<div class="steps-bar" aria-label="Step {{ step }} of {{ total }}">
+  {% for i in range(1, total + 1) %}<div class="{{ 'on' if i <= step }}"></div>{% endfor %}
+</div>
+{%- endmacro %}
+
+{# The free-time grid: 7 days x 4 blocks. chosen = {(weekday, block): True} #}
+{% macro time_grid(blocks, chosen) -%}
+<div class="row" style="margin-bottom:14px">
+  <span class="small muted">Quick pick:</span>
+  <button type="button" class="suggest" data-pick="weekday-evening">Weekday evenings</button>
+  <button type="button" class="suggest" data-pick="weekend-morning">Weekend mornings</button>
+  <button type="button" class="suggest" data-pick="all-evening">Every evening</button>
+  <button type="button" class="suggest" data-pick="clear">Clear</button>
+</div>
+<div class="time-grid">
+  <div></div>
+  {% for d in weekdays %}<div class="head">{{ d }}</div>{% endfor %}
+  {% for key, label, start, end in blocks %}
+    <div class="rowlabel">{{ label }}<small>{{ start }}–{{ end }}</small></div>
+    {% for day in range(7) %}
+      <label class="cell" title="{{ weekdays[day] }} {{ label }}">
+        <input type="checkbox" name="free_{{ day }}_{{ key }}" value="1" data-day="{{ day }}" data-block="{{ key }}"
+               {{ 'checked' if chosen.get((day, key)) }}>
+        <span></span>
+      </label>
+    {% endfor %}
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{# One planned session with Done / Missed buttons. back = page to return to #}
+{% macro session_row(s, back, today_text) -%}
+<div class="session {{ 'is-' ~ s.status }}">
+  <div class="when">{{ s.start_time }}<small>{{ s.end_time }}</small></div>
+  {{ hobby_badge(s.hobby_category or 'other', 'sm') }}
+  <div class="what">
+    <strong>{{ s.hobby_name }}</strong>
+    {% if s.status == 'done' %}<span class="pill pill-good" style="margin-left:6px">Done</span>{% endif %}
+    {% if s.status == 'missed' %}<span class="pill" style="margin-left:6px">Moved</span>{% endif %}
+    {% if s.rescheduled_from %}<span class="pill" style="margin-left:6px">Rescheduled</span>{% endif %}
+    <p>{{ s.plan_text }}</p>
+  </div>
+  {% if s.status == 'planned' and s.session_date <= today_text %}
+    <div class="acts">
+      <form class="inline" method="post" action="{{ url_for('mark_missed', session_id=s.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ back }}">
+        <button class="btn btn-ghost btn-sm" title="We'll move it to your next free slot">Missed</button>
+      </form>
+      <form class="inline" method="post" action="{{ url_for('mark_done', session_id=s.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ back }}">
+        <button class="btn btn-sm">Done</button>
+      </form>
+    </div>
+  {% endif %}
+</div>
+{%- endmacro %}

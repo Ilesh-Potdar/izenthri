@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+
+{% block content %}
+{% from "_art.html" import spot with context %}
+<div class="auth center">
+  <div class="feature-art">{{ spot("empty") }}</div>
+  <p class="huge">{{ code }}</p>
+  <p class="muted">{{ message }}</p>
+  <a class="btn" href="{{ url_for('index') }}">Go home</a>
+</div>
+{% endblock %}

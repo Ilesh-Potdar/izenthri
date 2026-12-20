@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Overview</h1>
+    <p class="muted">Anonymous totals across all users. No names or answers are shown here.</p>
+  </div>
+</div>
+
+<div class="grid g4">
+  {% for label, value in [("Users", totals.users), ("Active hobbies", totals.active_hobbies), ("Check-ins today", totals.checkins_today), ("Reports made", totals.reports)] %}
+    <div class="card stat"><div class="label">{{ label }}</div><div class="big num" style="margin-top:8px">{{ value }}</div></div>
+  {% endfor %}
+</div>
+
+<div class="grid g3 mt">
+  <section class="card span2">
+    <div class="row between" style="margin-bottom:10px"><h2 style="margin:0">Average Happiness Index, all users</h2><span class="small muted">30 days</span></div>
+    <div class="chart-box"><canvas id="trend"></canvas></div>
+  </section>
+  <section class="card">
+    <h2>Answer quality</h2>
+    <div class="divide">
+      <div class="row between" style="padding:10px 0"><span class="pill pill-good">Reliable · 70+</span><strong class="num">{{ validity_counts.reliable or 0 }}</strong></div>
+      <div class="row between" style="padding:10px 0"><span class="pill pill-warn">Caution · 40–69</span><strong class="num">{{ validity_counts.caution or 0 }}</strong></div>
+      <div class="row between" style="padding:10px 0"><span class="pill pill-bad">Not counted · &lt;40</span><strong class="num">{{ validity_counts.unreliable or 0 }}</strong></div>
+    </div>
+    <a class="btn btn-ghost btn-sm mt" href="{{ url_for('admin_validity') }}">See flagged answers</a>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>drawTrend("trend", {{ trend|tojson }});</script>
+{% endblock %}

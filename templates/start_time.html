@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_art.html" import spot, hobby_badge with context %}
+{% from "_macros.html" import steps_bar, time_grid with context %}
+{% block title %}Your free time{% endblock %}
+
+{% block content %}
+<div class="narrow wizard" style="max-width:720px">
+  {{ steps_bar(step) }}
+  <div class="row between" style="align-items:flex-end;flex-wrap:nowrap">
+    <div>
+  <p class="label">Step 3 of 4</p>
+  <h1>When are you usually free?</h1>
+    </div>
+    {{ spot("time", "spot-sm") }}
+  </div>
+  <p class="lead">Tap the blocks that usually work for you. It doesn't have to be exact; missed sessions move automatically.</p>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="card">{{ time_grid(blocks, chosen) }}</div>
+    <div class="wizard-actions">
+      <a class="btn btn-quiet" href="{{ url_for('start_details') }}">← Back</a>
+      <button class="btn btn-lg">Build my plan</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/setup.js') }}"></script>{% endblock %}

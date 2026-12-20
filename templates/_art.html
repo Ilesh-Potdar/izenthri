@@ -1,0 +1,180 @@
+{# _art.html: every illustration on the website, drawn in SVG (code, not image files).
+   SVG stays sharp at any size, loads instantly and uses our colours.
+
+   scene(kind)          -> a wide landscape: sun or moon, mountains, clouds, waves
+   spot(name)           -> a small round illustration for features, steps and empty pages
+   hobby_icon(category) -> a line icon for each hobby type (guitar, shoe, brush ...)
+   hobby_badge(category)-> the icon inside a red lacquer circle
+
+   Import with:  {% from "_art.html" import scene, spot, hobby_badge with context %}  #}
+
+{# ---------------------------------------------------------------------------
+   Landscape scene. kind: "day" (red sun), "morning" (gold sun), "night" (moon)
+   --------------------------------------------------------------------------- #}
+{% macro scene(kind="day", cls="scene") -%}
+<svg class="{{ cls }}" viewBox="0 0 480 200" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sun-{{ kind }}" x1="0" y1="0" x2="0" y2="1">
+      {% if kind == "morning" %}<stop offset="0" stop-color="#e2b15a"/><stop offset="1" stop-color="#c8902e"/>
+      {% else %}<stop offset="0" stop-color="#b8402c"/><stop offset="1" stop-color="#8e2619"/>{% endif %}
+    </linearGradient>
+  </defs>
+  {% if kind == "night" %}
+    <circle cx="340" cy="62" r="30" fill="#faf5e9" stroke="#b88a3e" stroke-width="1.5"/>
+    <circle cx="353" cy="54" r="26" fill="#f3ead6"/>
+    {% for x, y in [(80, 40), (150, 22), (230, 55), (420, 30), (275, 20), (40, 85)] %}
+      <path d="M{{ x }} {{ y - 4 }}v8M{{ x - 4 }} {{ y }}h8" stroke="#b88a3e" stroke-width="1.3" stroke-linecap="round"/>
+    {% endfor %}
+  {% else %}
+    <circle class="sun" cx="{{ 340 if kind == 'day' else 120 }}" cy="{{ 70 if kind == 'day' else 92 }}" r="40" fill="url(#sun-{{ kind }})"/>
+  {% endif %}
+  {# clouds: simple swirling lines #}
+  <g stroke="#b88a3e" stroke-width="1.6" stroke-linecap="round" opacity=".8">
+    <path class="drift" d="M40 66c6-12 22-12 26 0 4-9 18-9 20 2h40"/>
+    <path class="drift slow" d="M250 104c5-10 19-10 22 0 4-8 15-8 17 1h44"/>
+  </g>
+  {# birds #}
+  <g stroke="#5a4a3c" stroke-width="1.5" stroke-linecap="round" fill="none">
+    <path d="M190 48q5-5 9 0q4-5 9 0"/>
+    <path d="M212 60q4-4 7 0q3-4 7 0"/>
+  </g>
+  {# mountains, far to near #}
+  <path d="M0 150 L70 92 L118 128 L178 70 L250 136 L318 96 L392 142 L480 104 V200 H0Z" fill="#e2d4b6"/>
+  <path d="M178 70 L196 87 L186 85 L178 92 L170 84 L162 86Z" fill="#faf5e9"/>
+  <path d="M0 170 L90 122 L160 158 L240 116 L330 160 L410 128 L480 150 V200 H0Z" fill="#d4c29c"/>
+  <path d="M0 186 C80 160 140 176 220 168 S380 150 480 172 V200 H0Z" fill="#9b2c1f" opacity=".14"/>
+  {# waves (seigaiha) along the bottom #}
+  <g stroke="#b88a3e" stroke-width="1.2" opacity=".6">
+    {% for i in range(0, 25) %}
+      <path d="M{{ i * 20 }} 200a10 10 0 0 1 20 0M{{ i * 20 + 4 }} 200a6 6 0 0 1 12 0"/>
+    {% endfor %}
+  </g>
+</svg>
+{%- endmacro %}
+
+{# ---------------------------------------------------------------------------
+   Small round illustrations (120 x 100)
+   --------------------------------------------------------------------------- #}
+{% macro spot(name, cls="spot") -%}
+<svg class="{{ cls }}" viewBox="0 0 120 100" fill="none" aria-hidden="true">
+  <circle cx="60" cy="52" r="44" fill="#ece0c6"/>
+  <g stroke="#b88a3e" stroke-width="1.3" opacity=".7">
+    <path d="M22 92a8 8 0 0 1 16 0M38 92a8 8 0 0 1 16 0M54 92a8 8 0 0 1 16 0M70 92a8 8 0 0 1 16 0M86 92a8 8 0 0 1 16 0"/>
+  </g>
+  {% if name == "calendar" %}
+    <rect x="34" y="26" width="52" height="50" rx="7" fill="#faf5e9" stroke="#5a4a3c" stroke-width="1.6"/>
+    <path d="M34 39h52" stroke="#5a4a3c" stroke-width="1.6"/>
+    <rect x="34" y="26" width="52" height="13" rx="6" fill="#9b2c1f"/>
+    <path d="M45 21v10M75 21v10" stroke="#5a4a3c" stroke-width="2" stroke-linecap="round"/>
+    <path d="M43 52l4 4 7-8M66 52l4 4 7-8M43 66l4 4 7-8" stroke="#b88a3e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="71" cy="66" r="5" fill="#9b2c1f"/>
+  {% elif name == "checkin" %}
+    <circle cx="60" cy="50" r="24" fill="#faf5e9" stroke="#5a4a3c" stroke-width="1.6"/>
+    <circle cx="52" cy="46" r="2" fill="#5a4a3c"/><circle cx="68" cy="46" r="2" fill="#5a4a3c"/>
+    <path d="M50 56q10 9 20 0" stroke="#9b2c1f" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M88 26v10M83 31h10M30 62v7M26.5 65.5h7" stroke="#b88a3e" stroke-width="1.8" stroke-linecap="round"/>
+  {% elif name == "report" %}
+    <rect x="32" y="24" width="56" height="54" rx="6" fill="#faf5e9" stroke="#5a4a3c" stroke-width="1.6"/>
+    <rect x="41" y="56" width="8" height="14" rx="2" fill="#d4c29c"/>
+    <rect x="54" y="48" width="8" height="22" rx="2" fill="#c8902e"/>
+    <rect x="67" y="38" width="8" height="32" rx="2" fill="#9b2c1f"/>
+    <path d="M71 38V20l12 4-12 4" stroke="#5a4a3c" stroke-width="1.5" fill="#b88a3e" stroke-linejoin="round"/>
+  {% elif name == "goal" %}
+    <path d="M22 80l24-36 12 16 14-24 26 44Z" fill="#d4c29c"/>
+    <path d="M58 60l14-24 8 14" fill="#faf5e9"/>
+    <path d="M72 36V14" stroke="#5a4a3c" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M72 15h16l-4 5 4 5H72" fill="#9b2c1f"/>
+    <path d="M30 80c10-8 20-4 28-12" stroke="#9b2c1f" stroke-width="1.5" stroke-dasharray="3 4" stroke-linecap="round"/>
+  {% elif name == "time" %}
+    <circle cx="60" cy="50" r="26" fill="#faf5e9" stroke="#5a4a3c" stroke-width="1.6"/>
+    <path d="M60 24a26 26 0 0 1 0 52Z" fill="#9b2c1f"/>
+    <path d="M60 34v16l10 7" stroke="#faf5e9" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M60 34v16" stroke="#5a4a3c" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M24 30l4 2M96 30l-4 2M60 14v4" stroke="#b88a3e" stroke-width="1.8" stroke-linecap="round"/>
+  {% elif name == "plan" %}
+    <rect x="34" y="30" width="52" height="42" fill="#faf5e9" stroke="#d4c29c"/>
+    <rect x="27" y="24" width="8" height="54" rx="4" fill="#9b2c1f"/>
+    <rect x="85" y="24" width="8" height="54" rx="4" fill="#9b2c1f"/>
+    <rect x="28.5" y="20" width="5" height="5" rx="1.5" fill="#b88a3e"/><rect x="28.5" y="77" width="5" height="5" rx="1.5" fill="#b88a3e"/>
+    <rect x="86.5" y="20" width="5" height="5" rx="1.5" fill="#b88a3e"/><rect x="86.5" y="77" width="5" height="5" rx="1.5" fill="#b88a3e"/>
+    <path d="M42 40h36M42 49h28M42 58h32" stroke="#5a4a3c" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="74" cy="64" r="5" fill="#9b2c1f" opacity=".85"/>
+  {% elif name == "done" %}
+    <path d="M78 26A28 28 0 1 0 86 52" stroke="#9b2c1f" stroke-width="6" stroke-linecap="round"/>
+    <path d="M48 52l9 9 18-20" stroke="#5a4a3c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="86" cy="36" r="3" fill="#b88a3e"/>
+  {% elif name == "hobbies" %}
+    <circle cx="42" cy="58" r="16" fill="#9b2c1f"/><circle cx="78" cy="58" r="16" fill="#c8902e"/><circle cx="60" cy="32" r="16" fill="#2f4c6e"/>
+    <path d="M37 64l6-12 4 6 3-4" stroke="#faf5e9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M73 62V52l10-2v10M73 62a2.5 2.5 0 1 1-2.5-2.5M83 60a2.5 2.5 0 1 1-2.5-2.5" stroke="#faf5e9" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M53 26h14v13H53zM60 26v13" stroke="#faf5e9" stroke-width="1.6" stroke-linejoin="round"/>
+  {% else %}{# empty #}
+    <path d="M24 80l22-30 14 16 16-26 22 40Z" fill="#d4c29c"/>
+    <circle cx="82" cy="30" r="9" fill="#9b2c1f"/>
+    <path d="M30 40c4-8 14-8 16 0 3-6 11-6 12 1h14" stroke="#b88a3e" stroke-width="1.5" stroke-linecap="round"/>
+  {% endif %}
+</svg>
+{%- endmacro %}
+
+{# ---------------------------------------------------------------------------
+   Hobby icons (24 x 24 line icons, one per hobby_library category)
+   --------------------------------------------------------------------------- #}
+{% macro hobby_icon(category) -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if category == "instrument" %}
+    <path d="M19 3l2 2-6.5 6.5M13 9.5a3.5 3.5 0 0 0-5 0l-.5.5a2.5 2.5 0 0 1-2 1A3 3 0 0 0 3 14c0 4 3 7 7 7a3 3 0 0 0 3-2.5 2.5 2.5 0 0 1 1-2l.5-.5a3.5 3.5 0 0 0 0-5"/><circle cx="10" cy="14" r="1.5"/>
+  {% elif category == "singing" %}
+    <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>
+  {% elif category == "running" %}
+    <path d="M4 16l2-6 4 1 2-3 3 4h4a2 2 0 0 1 2 2v2H4zM4 19h17M9 11l1 2M12 12l1 2"/>
+  {% elif category == "fitness" %}
+    <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>
+  {% elif category == "yoga" %}
+    <circle cx="12" cy="5" r="2"/><path d="M12 8v6M6 11l6 3 6-3M8 20l4-6 4 6M5 20h14"/>
+  {% elif category == "cycling" %}
+    <circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l3 7h-3M14 6h3"/>
+  {% elif category == "swimming" %}
+    <circle cx="16" cy="6" r="2"/><path d="M5 12l5-3 3 3M2 17c2 0 2-1.5 4-1.5S8 17 10 17s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 21c2 0 2-1.5 4-1.5S8 21 10 21s2-1.5 4-1.5 2 1.5 4 1.5"/>
+  {% elif category == "sport" %}
+    <circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10zM12 3v4M21 11l-5-1M17 20l-2.5-5M7 20l2.5-5M3 11l5-1"/>
+  {% elif category == "dance" %}
+    <circle cx="13" cy="4" r="2"/><path d="M13 7l-2 5 3 3-1 6M11 12l-5-2M14 9l5-2M14 15l4 2"/>
+  {% elif category == "art" %}
+    <path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>
+  {% elif category == "photography" %}
+    <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>
+  {% elif category == "reading" %}
+    <path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14"/>
+  {% elif category == "writing" %}
+    <path d="M16 3l5 5L9 20H4v-5zM13 6l5 5"/>
+  {% elif category == "coding" %}
+    <path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>
+  {% elif category == "language" %}
+    <path d="M4 5h16v11H9l-5 4z"/><path d="M9 13l3-6 3 6M10 11h4"/>
+  {% elif category == "cooking" %}
+    <path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6zM2 11h2M20 11h2M9 4c0 2 1.5 2 1.5 4M13.5 4c0 2 1.5 2 1.5 4"/>
+  {% elif category == "chess" %}
+    <path d="M9 21h6M8 18h8l-1-4H9zM10 14l-1-4h6l-1 4M12 3a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5z"/>
+  {% elif category == "gardening" %}
+    <path d="M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5zM7 21h10"/>
+  {% elif category == "craft" %}
+    <circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16L19 4M16 16L5 4"/>
+  {% else %}
+    <path d="M12 3l2.5 6 6.5.5-5 4.3 1.5 6.2L12 16.7 6.5 20 8 13.8 3 9.5 9.5 9z"/>
+  {% endif %}
+</svg>
+{%- endmacro %}
+
+{% macro hobby_badge(category, size="", tone="") -%}
+<span class="hobby-badge {{ size }} {{ tone }}">{{ hobby_icon(category) }}</span>
+{%- endmacro %}
+
+{# Mood face, small, for the week strip. n = 1 ... 5 #}
+{% macro mini_face(n) -%}
+{% set mouth = {1: "M8 17 Q12 13.5 16 17", 2: "M8.5 16 Q12 14.5 15.5 16", 3: "M8.5 15.5 L15.5 15.5",
+                4: "M8.5 14.8 Q12 17.2 15.5 14.8", 5: "M8 14 Q12 19 16 14"}[n] %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+  <circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/>
+  <path d="{{ mouth }}"/>
+</svg>
+{%- endmacro %}

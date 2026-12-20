@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import time_grid with context %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="narrow" style="max-width:760px">
+  <div class="page-head">
+    <div><h1>Settings</h1></div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('logout') }}">Log out</a>
+  </div>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <section class="card">
+      <h2>Profile</h2>
+      <label class="field"><span>Name</span><input type="text" name="name" value="{{ user.name }}" maxlength="60" required></label>
+      <div class="grid g2">
+        <label class="field" style="margin:0"><span>Age group <span class="muted">(optional)</span></span>
+          <select name="age_group"><option value="">Prefer not to say</option>
+            {% for a in age_groups %}<option {{ 'selected' if user.age_group == a }}>{{ a }}</option>{% endfor %}</select>
+        </label>
+        <label class="field" style="margin:0"><span>Occupation <span class="muted">(optional)</span></span>
+          <select name="occupation"><option value="">Prefer not to say</option>
+            {% for o in occupations %}<option {{ 'selected' if user.occupation == o }}>{{ o }}</option>{% endfor %}</select>
+        </label>
+      </div>
+      <p class="small muted" style="margin:12px 0 0">{{ user.email }}</p>
+    </section>
+
+    <section class="card mt">
+      <h2>Free time</h2>
+      <p class="small muted" style="margin-top:-6px">Used for new plans and when a missed session is moved.</p>
+      {{ time_grid(blocks, chosen) }}
+    </section>
+
+    <div class="row mt" style="justify-content:flex-end"><button class="btn">Save changes</button></div>
+  </form>
+
+  <section class="card mt-lg">
+    <div class="row between">
+      <div>
+        <h2 style="margin-bottom:4px">Google Calendar</h2>
+        <p class="small muted" style="margin:0">
+          {% if calendar_connected %}Connected. New and moved sessions appear in your calendar.
+          {% elif calendar_ready %}Add every session to your Google Calendar automatically.
+          {% else %}Not set up on this server yet (see README).{% endif %}
+        </p>
+      </div>
+      {% if calendar_connected %}
+        <form method="post" action="{{ url_for('calendar_disconnect') }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost btn-sm">Disconnect</button>
+        </form>
+      {% elif calendar_ready %}
+        <a class="btn btn-sm" href="{{ url_for('calendar_connect') }}">Connect</a>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/setup.js') }}"></script>{% endblock %}

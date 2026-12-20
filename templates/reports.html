@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% from "_art.html" import spot, scene with context %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Reports</h1>
+    <p class="muted">Every 4 weeks (or when a plan ends) we compare your first and last check-up.</p>
+  </div>
+</div>
+
+{% if next_in is not none %}
+  <div class="card card-flat row between" style="margin-bottom:16px">
+    <span class="ink2">Next report in <strong>{{ next_in }} day{{ 's' if next_in != 1 }}</strong>. Keep checking in daily.</span>
+  </div>
+{% endif %}
+
+{% if reports %}
+  <div class="grid g2">
+    {% for r in reports %}
+      {% set change = (r.after_index - r.before_index) %}
+      <a class="card banner-card" href="{{ url_for('report_detail', report_id=r.id) }}" style="color:inherit;display:block">
+        {{ scene('day' if change >= 0 else 'night') }}
+        <div class="body">
+        <p class="label">{{ r.period_start|nice_date('%d %b') }} – {{ r.period_end|nice_date('%d %b %Y') }}</p>
+        <div class="row between" style="margin-top:12px">
+          <div class="big num">{{ r.before_index|round|int }} → {{ r.after_index|round|int }}</div>
+          <span class="{{ 'up' if change > 0 else 'down' if change < 0 else 'muted' }}">{{ '+' if change > 0 }}{{ change|round|int }}</span>
+        </div>
+        <p class="small muted" style="margin:12px 0 0">{{ r.summary[:140] }}{{ '…' if r.summary|length > 140 }}</p>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty">
+    <div class="feature-art">{{ spot("report") }}</div>
+    <p style="margin:0">No reports yet. Your first report appears 4 weeks after your first check-up.</p>
+  </div>
+{% endif %}
+{% endblock %}

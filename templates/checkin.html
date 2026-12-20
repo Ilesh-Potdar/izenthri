@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import face, logo with context %}
+{% from "_art.html" import spot with context %}
+{% block title %}Check-in{% endblock %}
+
+{# Focus mode: no menu, no footer, just the questions #}
+{% block nav %}
+<header class="wrap focus-nav">
+  <a class="brand" href="{{ url_for('home') }}">{{ logo() }}</a>
+  <a class="btn btn-quiet btn-sm" href="{{ url_for('home') }}">Close</a>
+</header>
+{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<form method="post" id="checkin" class="narrow" style="max-width:560px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="qprogress" aria-hidden="true">
+    {% for q in questions %}<i class="{{ 'checkup' if loop.index > daily_count }}"></i>{% endfor %}
+  </div>
+
+  {% for q in questions %}
+    {# A short intro screen before the 2-week check-up #}
+    {% if loop.index == daily_count + 1 %}
+      <section class="q intro-check" data-info>
+        <div class="feature-art">{{ spot("goal") }}</div>
+        <span class="pill pill-accent">Every 2 weeks</span>
+        <h2 style="margin-top:16px">{{ 'Your starting point' if first_checkup else 'Your 2-week check-up' }}</h2>
+        <p class="muted">{{ checkup_count }} short questions about the <strong>last two weeks</strong>.
+          They're the same each time, so we can measure your change accurately.</p>
+        <button type="button" class="btn btn-lg" data-next>Continue</button>
+      </section>
+    {% endif %}
+
+    <section class="q" data-key="{{ q.key }}"
+             {% if q.show_if %}data-show-if="{{ q.show_if[0] }}" data-show-min="{{ q.show_if[1] }}"{% endif %}>
+      <p class="label group">{{ q.group }}</p>
+      <h2>{{ q.text }}</h2>
+
+      {% if q.type == 'faces' %}
+        <div class="faces">
+          {% for value, label in q.options %}
+            <label class="face">
+              <input type="radio" name="{{ q.key }}" value="{{ value }}" required>
+              <span class="bubble">{{ face(value) }}</span>
+              <small>{{ label }}</small>
+            </label>
+          {% endfor %}
+        </div>
+      {% elif q.code == 'LADDER' %}
+        <div class="ladder">
+          {% for value, label in q.options %}
+            <label class="option"><input type="radio" name="{{ q.key }}" value="{{ value }}" required><span>{{ label }}</span></label>
+          {% endfor %}
+        </div>
+        <div class="ladder-ends"><span>Worst possible</span><span>Best possible</span></div>
+      {% else %}
+        <div class="options">
+          {% for value, label in q.options %}
+            <label class="option"><input type="radio" name="{{ q.key }}" value="{{ value }}" {{ 'required' if not q.show_if }}><span>{{ label }}</span></label>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <input type="hidden" name="t__{{ q.key }}" value="0" data-timer>
+      <div class="q-nav">
+        {% if not loop.first %}<button type="button" class="btn btn-quiet" data-back>← Back</button>{% else %}<span></span>{% endif %}
+        <span class="small muted" data-count></span>
+      </div>
+    </section>
+  {% endfor %}
+
+  <section class="q intro-check" data-info data-final>
+    <div class="feature-art">{{ spot("done") }}</div>
+    <h2>All done</h2>
+    <p class="muted">Thanks for being honest. It's what makes your report meaningful.</p>
+    <button class="btn btn-accent btn-lg">Save check-in</button>
+    <div class="q-nav" style="justify-content:center"><button type="button" class="btn btn-quiet" data-back>← Back</button></div>
+  </section>
+</form>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/checkin.js') }}"></script>{% endblock %}

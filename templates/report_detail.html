@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ring with context %}
+{% from "_art.html" import hobby_badge with context %}
+{% block title %}Report{% endblock %}
+
+{# "+12" in green, "-3" in red #}
+{% macro delta(value) -%}
+  {% if value is none %}<span class="muted">–</span>{% else %}<span class="{{ 'up' if value > 0 else 'down' if value < 0 else 'muted' }}">{{ '+' if value > 0 }}{{ value|round|int }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro verdict_pill(text) -%}
+  <span class="pill {{ 'pill-good' if 'improvement' in text else 'pill-bad' if 'decrease' in text else '' }}">{{ text }}</span>
+{%- endmacro %}
+
+{% block content %}
+{% set index = n.dimensions[0] %}
+<div class="page-head">
+  <div>
+    <p class="label">Report · {{ (n.days / 7)|round|int }} weeks</p>
+    <h1>{{ n.start|nice_date('%d %b') }} – {{ n.end|nice_date('%d %b %Y') }}</h1>
+  </div>
+  <div class="row no-print">
+    <a class="btn btn-quiet btn-sm" href="{{ url_for('reports') }}">All reports</a>
+    <button class="btn btn-ghost btn-sm" onclick="window.print()">Save as PDF</button>
+  </div>
+</div>
+
+{# 1. The headline: Before -> After #}
+<section class="card report-hero">
+  <p class="label">Your Happiness Index</p>
+  <div class="compare">
+    <div>{{ ring(index.before, 120, 9, 'c-index', 'Before') }}</div>
+    <div class="arrow">→</div>
+    <div>{{ ring(index.after, 150, 11, 'c-index', 'After') }}</div>
+  </div>
+  <p class="delta">{{ delta(index.change) }} points</p>
+  {{ verdict_pill(index.verdict) }}
+
+  {# The journey: each check-up is a stop on a path up the mountain (higher = happier) #}
+  {% set pts = n.journey %}
+  {% if pts|length >= 2 %}
+    {% set step = 440 / (pts|length - 1) %}
+    <svg class="journey mt" viewBox="0 0 600 230" fill="none" role="img"
+         aria-label="Happiness Index at each check-up: {% for p in pts %}{{ p.taken_on|nice_date('%d %b') }} {{ p.happiness_index|round|int }}{{ ', ' if not loop.last }}{% endfor %}">
+      <path d="M0 210 L90 120 L170 170 L290 60 L380 150 L470 90 L600 190 V230 H0Z" fill="#e2d4b6" opacity=".75"/>
+      <path d="M290 60 L312 82 L300 80 L290 90 L280 80 L268 84Z" fill="#faf5e9"/>
+      <path d="M0 230 C120 196 220 214 320 204 S500 186 600 204 V230Z" fill="#d4c29c" opacity=".8"/>
+      {% for y in [50, 110, 170] %}<path d="M40 {{ y }}H560" stroke="#d4c29c" stroke-dasharray="2 6"/>{% endfor %}
+      <polyline class="path" stroke="#9b2c1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="900"
+        points="{% for p in pts %}{{ 80 + loop.index0 * step }},{{ 200 - p.happiness_index * 1.7 }} {% endfor %}"/>
+      {% for p in pts %}
+        {% set x = 80 + loop.index0 * step %}{% set y = 200 - p.happiness_index * 1.7 %}
+        <circle cx="{{ x }}" cy="{{ y }}" r="{{ 9 if loop.last else 7 }}" fill="{{ '#9b2c1f' if loop.last else '#faf5e9' }}" stroke="#9b2c1f" stroke-width="2.5"/>
+        <text x="{{ x }}" y="{{ y - 18 }}" text-anchor="middle" font-family="Fraunces, serif" font-weight="600" font-size="17" fill="#2a1d15">{{ p.happiness_index|round|int }}</text>
+        <text x="{{ x }}" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#8b7a66">{{ 'Before' if loop.first else ('After' if loop.last else 'Week ' ~ ((loop.index0 * 14) // 7)) }} · {{ p.taken_on|nice_date('%d %b') }}</text>
+        {% if loop.last %}
+          <path d="M{{ x }} {{ y - 34 }}V{{ y - 58 }}" stroke="#5a4a3c" stroke-width="2" stroke-linecap="round"/>
+          <path d="M{{ x }} {{ y - 58 }}h18l-5 6 5 6h-18" fill="#b88a3e"/>
+        {% endif %}
+      {% endfor %}
+    </svg>
+  {% endif %}
+</section>
+
+{# 2. Summary and tips (AI or rule-based) #}
+<div class="grid g2 mt">
+  <section class="card">
+    <p class="label" style="margin-bottom:12px">Summary {{ '· written by AI from your numbers' if ai_on else '' }}</p>
+    <p class="quote" style="margin:0">{{ report.summary }}</p>
+  </section>
+  <section class="card">
+    <p class="label" style="margin-bottom:14px">What to try next</p>
+    <ol class="tips">{% for tip in tips %}<li><b>{{ loop.index }}</b><span>{{ tip }}</span></li>{% endfor %}</ol>
+  </section>
+</div>
+
+{# 3. The three parts of the index #}
+<div class="grid g3 mt">
+  {% for d in n.dimensions[1:] %}
+    {% set cls = {'happiness': 'c-happy', 'satisfaction': 'c-satisfy', 'motivation': 'c-motivate'}[d.key] %}
+    <section class="card dim-card {{ cls }}">
+      <div class="row between">
+        <span class="label"><span class="swatch"></span>&nbsp; {{ d.label }}</span>
+        <span class="small">{{ delta(d.change) }}</span>
+      </div>
+      <div class="big num" style="margin:14px 0 12px">{{ d.before|round|int }} <span class="muted" style="font-weight:500">→</span> {{ d.after|round|int }}</div>
+      <div class="bar" style="margin-bottom:6px"><span style="width: {{ d.after }}%"></span></div>
+      <div class="bar" style="opacity:.35"><span style="width: {{ d.before }}%"></span></div>
+      <p style="margin:14px 0 0">{{ verdict_pill(d.verdict) }}</p>
+    </section>
+  {% endfor %}
+</div>
+
+{# 4. Journey chart #}
+<section class="card mt">
+  <div class="row between" style="margin-bottom:10px">
+    <h2 style="margin:0">Your month, day by day</h2>
+    <span class="small muted"><span class="swatch c-index"></span> 7-day average &nbsp; ● Check-ups</span>
+  </div>
+  <div class="chart-box"><canvas id="trend"></canvas></div>
+</section>
+
+{# 5. Each hobby #}
+<h2 class="mt-lg" style="margin-bottom:14px">Your hobbies</h2>
+<div class="grid g{{ n.hobbies|length if n.hobbies|length in [2, 3] else 2 }}">
+  {% for h in n.hobbies %}
+    <section class="card">
+      <div class="row" style="gap:12px;margin-bottom:18px;flex-wrap:nowrap">
+        {{ hobby_badge(h.category, 'lg', ['', 'gold', 'ink'][loop.index0 % 3]) }}
+        <div><h2 style="margin:0">{{ h.name }}</h2><p class="small muted" style="margin:0">{{ h.goal }}</p></div>
+      </div>
+      {% if h.lift is not none %}
+        <div class="card card-flat" style="padding:14px 16px;margin-bottom:16px">
+          <span class="big num" style="font-size:1.6rem">{{ '+' if h.lift > 0 }}{{ h.lift }}</span>
+          <span class="small ink2">&nbsp;points: how you rated your day on {{ h.name }} days vs other days</span>
+        </div>
+      {% endif %}
+      <div class="stack">
+        <div class="metric c-index">
+          <div class="top"><span>Sessions done</span><strong>{{ h.done }} / {{ h.planned }}</strong></div>
+          <div class="bar"><span style="width: {{ h.follow }}%"></span></div>
+        </div>
+        {% if h.enjoyment is not none %}
+          <div class="metric c-happy">
+            <div class="top"><span>Enjoyment</span><strong>{{ h.enjoyment }}</strong></div>
+            <div class="bar"><span style="width: {{ h.enjoyment }}%"></span></div>
+          </div>
+        {% endif %}
+        {% if h.progress_after is not none %}
+          <div class="metric c-satisfy">
+            <div class="top"><span>Happy with progress</span><strong>{% if h.progress_before is not none %}{{ h.progress_before|round|int }} → {% endif %}{{ h.progress_after|round|int }}</strong></div>
+            <div class="bar"><span style="width: {{ h.progress_after }}%"></span></div>
+          </div>
+          <div class="metric c-motivate">
+            <div class="top"><span>Motivation</span><strong>{% if h.motivation_before is not none %}{{ h.motivation_before|round|int }} → {% endif %}{{ h.motivation_after|round|int }}</strong></div>
+            <div class="bar"><span style="width: {{ h.motivation_after }}%"></span></div>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endfor %}
+</div>
+
+{# 6. Patterns #}
+<h2 class="mt-lg" style="margin-bottom:14px">Patterns</h2>
+<div class="grid g3">
+  <section class="card">
+    <p class="label">Best day of the week</p>
+    <div class="big" style="font-size:1.7rem;margin:10px 0 16px">{{ n.best_weekday or '–' }}</div>
+    {% set top = n.weekday_avgs|select|max if n.weekday_avgs|select|list else 100 %}
+    <div class="week-bars">
+      {% for v in n.weekday_avgs %}
+        <div><i class="{{ 'best' if v and v == top }}" style="height: {{ (v / top * 90)|round|int if v else 4 }}px"></i>{{ weekdays[loop.index0][:1] }}</div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <p class="label">First week → last week</p>
+    <div class="big num" style="font-size:1.7rem;margin:10px 0 6px">{{ n.first_week|round|int if n.first_week else '–' }} → {{ n.last_week|round|int if n.last_week else '–' }}</div>
+    <p class="small muted" style="margin:0 0 14px">Average daily index</p>
+    <p class="small ink2" style="margin:0">Best day: <strong>{{ n.best.checkin_date|nice_date('%d %b') if n.best else '–' }}</strong>{% if n.best %} ({{ n.best.happiness_index|round|int }}){% endif %}<br>
+      Hardest day: <strong>{{ n.worst.checkin_date|nice_date('%d %b') if n.worst else '–' }}</strong>{% if n.worst %} ({{ n.worst.happiness_index|round|int }}){% endif %}</p>
+  </section>
+  <section class="card">
+    <p class="label">Consistency</p>
+    <div class="big num" style="font-size:1.7rem;margin:10px 0 6px">{{ n.consistency }}%</div>
+    <p class="small muted" style="margin:0 0 14px">of days checked in ({{ n.checkins }} of {{ n.days }})</p>
+    <p class="small ink2" style="margin:0">Longest streak: <strong>{{ n.longest_streak }} days</strong><br>
+      Sessions done: <strong>{{ n.sessions_done }} of {{ n.sessions_planned }}</strong> ({{ n.follow }}%)</p>
+  </section>
+</div>
+
+{# 7. How trustworthy + method #}
+<section class="card mt">
+  <div class="row between">
+    <div>
+      <p class="label">Answer quality</p>
+      <p style="margin:6px 0 0">{{ n.reliable }} of {{ n.checkins }} daily check-ins passed the honesty checks.
+        Check-ups: Before {{ reliability(n.before.validity_score)|lower }}, After {{ reliability(n.after.validity_score)|lower }}.</p>
+    </div>
+    <span class="pill {{ 'pill-good' if n.both_ok else 'pill-warn' }}">{{ 'Trustworthy' if n.both_ok else 'Use with caution' }}</span>
+  </div>
+  <hr>
+  <details>
+    <summary>How these numbers are calculated</summary>
+    <ul class="small ink2" style="margin:14px 0 0;padding-left:18px;line-height:1.8">
+      <li><strong>Happiness</strong>: the WHO-5 Well-Being Index (World Health Organization), asked every two weeks.</li>
+      <li><strong>Satisfaction</strong>: half from the Cantril life ladder (0–10), half from how satisfied you are with your hobby progress.</li>
+      <li><strong>Motivation</strong>: how motivated you feel to make time for each hobby, minus how much of a struggle starting feels.</li>
+      <li><strong>Happiness Index</strong> = average of the three. A change of 10 points or more counts as meaningful (the WHO-5 convention).</li>
+      <li>Daily check-ins draw the line in the chart. Days that failed the honesty checks (attention check, contradictions, rushing…) are left out.</li>
+      <li>"Points on hobby days" compares how you rated your day overall (mood, stress, satisfaction) on days you did that hobby with days you didn't.</li>
+      <li>This is a self-reported well-being measure, not a medical or diagnostic tool.</li>
+    </ul>
+  </details>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+  drawTrend("trend", {{ n.trend|tojson }},
+            {{ n.journey|map(attribute='taken_on')|list|tojson }}, {{ n.journey|map(attribute='happiness_index')|list|tojson }});
+</script>
+{% endblock %}

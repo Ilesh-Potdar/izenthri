@@ -1,0 +1,67 @@
+{% from "_macros.html" import logo with context %}
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Izenthri{% endblock %} · Izenthri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#f3ead6">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>document.documentElement.classList.remove("no-js");</script>
+</head>
+<body>
+  {% block nav %}
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="{{ url_for('index') }}">{{ logo() }} <span class="brand-name">Izenthri</span></a>
+      <nav class="nav-links">
+        {% set ep = request.endpoint %}
+        {% if session.role == 'user' %}
+          <a href="{{ url_for('home') }}" class="{{ 'active' if ep in ['home', 'checkin'] }}">Home</a>
+          <a href="{{ url_for('plan_page') }}" class="{{ 'active' if ep == 'plan_page' or (ep or '').startswith('start') }}">Plan</a>
+          <a href="{{ url_for('reports') }}" class="{{ 'active' if ep in ['reports', 'report_detail'] }}">Reports</a>
+          <a href="{{ url_for('settings') }}" class="{{ 'active' if ep == 'settings' }}">Settings</a>
+          <span class="avatar" title="{{ session.name }}">{{ session.name[:1]|upper }}</span>
+        {% elif session.role == 'admin' %}
+          <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if ep == 'admin_dashboard' }}">Overview</a>
+          <a href="{{ url_for('admin_validity') }}" class="{{ 'active' if ep == 'admin_validity' }}">Answer quality</a>
+          <a href="{{ url_for('admin_questions') }}" class="{{ 'active' if ep == 'admin_questions' }}">Questions</a>
+          <a href="{{ url_for('logout') }}">Log out</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Log in</a>
+          <a href="{{ url_for('register') }}" class="btn btn-sm" style="margin-left:6px">Get started</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  {% endblock %}
+
+  <main class="wrap main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}
+  <footer class="wrap footer">
+    <span><span class="hand" style="font-size:1.1rem">Izenthri</span> · Hobbies, measured by how they make you feel</span>
+    <span>EDI Group 13 · VIT Pune · Not a medical tool</span>
+  </footer>
+  {% endblock %}
+
+  <script>
+    // Show a thin line under the top bar once the page is scrolled
+    const nav = document.getElementById("nav");
+    if (nav) addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 4), { passive: true });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
