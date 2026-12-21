@@ -1,6 +1,6 @@
 # Putting Izenthri on the web (PythonAnywhere, free)
 
-After these steps Izenthri runs at **https://YOUR_USERNAME.pythonanywhere.com** and anyone can sign up.
+After these steps Izenthri runs at **https://YOUR_PYTHONANYWHERE_USERNAME.pythonanywhere.com** and anyone can sign up.
 It takes about 20 minutes. You only need a browser.
 
 > **Why PythonAnywhere?** It's free, made for Python/Flask, gives you https, and keeps the SQLite database
@@ -18,12 +18,14 @@ It takes about 20 minutes. You only need a browser.
 ## 2. Download the code from GitHub
 
 1. In PythonAnywhere open **Consoles → Bash**.
-2. Run (replace with your repository address):
+2. Run (the repository is public, so **no username or password is needed**):
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/izenthri.git
+git clone https://github.com/Ilesh-Potdar/izenthri.git
 cd izenthri
 ```
+
+If it asks for a username/password, the address has a typo: press `Ctrl + C` and copy it again exactly.
 
 ## 3. Install the libraries
 
@@ -36,13 +38,20 @@ pip install -r requirements.txt
 
 ## 4. Create the server's secret settings (.env)
 
+Paste this **one line**. It writes `.env` with a new random secret key and new random passwords:
+
 ```bash
-cp .env.example .env
-python -c "import secrets; print(secrets.token_hex(32))"
-nano .env
+python -c "import secrets; open('.env','w').write(f'IZENTHRI_ENV=production\nSECRET_KEY={secrets.token_hex(32)}\nADMIN_PASSWORD=admin-{secrets.token_hex(6)}\nDEMO_PASSWORD=demo-{secrets.token_hex(4)}\nGEMINI_API_KEY=\nGEMINI_MODEL=gemini-3.5-flash-lite\nGOOGLE_CLIENT_SECRET_FILE=client_secret.json\n')"
 ```
 
-In `nano`, fill in:
+See the passwords it made (keep them safe; never post them online):
+
+```bash
+grep PASSWORD .env
+```
+
+To add a Gemini key (optional), run `nano .env` and paste it after `GEMINI_API_KEY=`.
+The file then contains:
 
 | Setting | Value |
 |---|---|
@@ -68,29 +77,40 @@ python database.py         # empty site: only the admin account
 python seed_demo.py        # site WITH the demo and test-scenario accounts (good for the viva)
 ```
 
+> Always create `.env` (step 4) **before** this step. The accounts get the passwords that are in `.env`
+> at this moment. If you change `.env` later, run this step again.
+
+**Logging in to the demo accounts:** every demo and scenario email uses the **same** password, the value after
+`DEMO_PASSWORD=` in `.env`. The admin (`admin@izenthri.local`) uses the value after `ADMIN_PASSWORD=`.
+List all emails with:
+
+```bash
+python -c "import sqlite3; [print(r[0]) for r in sqlite3.connect('izenthri.db').execute('select email from users')]"
+```
+
 ## 6. Create the web app
 
 1. Open the **Web** tab → **Add a new web app** → **Next**.
 2. Choose **Manual configuration** (not "Flask") → **Python 3.12** → **Next**.
 3. On the Web tab, set:
-   - **Source code:** `/home/YOUR_USERNAME/izenthri`
-   - **Working directory:** `/home/YOUR_USERNAME/izenthri`
-   - **Virtualenv:** `/home/YOUR_USERNAME/.virtualenvs/izenthri-venv`
+   - **Source code:** `/home/YOUR_PYTHONANYWHERE_USERNAME/izenthri`
+   - **Working directory:** `/home/YOUR_PYTHONANYWHERE_USERNAME/izenthri`
+   - **Virtualenv:** `/home/YOUR_PYTHONANYWHERE_USERNAME/.virtualenvs/izenthri-venv`
 4. Click the **WSGI configuration file** link, delete everything in it, and paste:
 
 ```python
 import sys
-path = "/home/YOUR_USERNAME/izenthri"
+path = "/home/YOUR_PYTHONANYWHERE_USERNAME/izenthri"
 if path not in sys.path:
     sys.path.insert(0, path)
 from wsgi import application
 ```
 
-5. Save. In **Static files**, add one row: URL `/static/`, Directory `/home/YOUR_USERNAME/izenthri/static`.
+5. Save. In **Static files**, add one row: URL `/static/`, Directory `/home/YOUR_PYTHONANYWHERE_USERNAME/izenthri/static`.
 6. Turn on **Force HTTPS**.
 7. Press the green **Reload** button.
 
-Open **https://YOUR_USERNAME.pythonanywhere.com**. Izenthri is live.
+Open **https://YOUR_PYTHONANYWHERE_USERNAME.pythonanywhere.com**. Izenthri is live.
 
 ---
 
