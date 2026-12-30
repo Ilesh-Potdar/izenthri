@@ -38,8 +38,8 @@ function drawTrend(canvasId, data, checkupDates, checkupValues) {
       datasets: [
         { label: "7-day average", data: data.average, borderColor: accent, backgroundColor: gradient, fill: true,
           borderWidth: 2.5, pointRadius: 0, tension: 0.4, spanGaps: true },
-        { label: "Daily", data: data.index, borderColor: "transparent", backgroundColor: accent + "55",
-          pointRadius: 2.5, pointHoverRadius: 4, showLine: false },
+        { label: "Daily", data: data.index, borderColor: accent + "66", backgroundColor: accent + "88",
+          borderWidth: 1.25, pointRadius: 2.5, pointHoverRadius: 4, spanGaps: true },   // thin line = the ups and downs
         { label: "Check-up", data: checkups, borderColor: cssColour("--gold"), backgroundColor: cssColour("--paper-2"),
           pointRadius: 6, pointBorderWidth: 2.5, pointHoverRadius: 7, showLine: false },
       ],

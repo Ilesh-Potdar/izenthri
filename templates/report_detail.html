@@ -36,29 +36,38 @@
   <p class="delta">{{ delta(index.change) }} points</p>
   {{ verdict_pill(index.verdict) }}
 
-  {# The journey: each check-up is a stop on a path up the mountain (higher = happier) #}
+  {# The journey: thin line = every daily check-in (the ups and downs),
+     thick line = the check-ups (the scores the report compares). Higher = happier. #}
   {% set pts = n.journey %}
   {% if pts|length >= 2 %}
-    {% set step = 440 / (pts|length - 1) %}
+    {% set day_width = 440 / n.days %}
     <svg class="journey mt" viewBox="0 0 600 230" fill="none" role="img"
          aria-label="Happiness Index at each check-up: {% for p in pts %}{{ p.taken_on|nice_date('%d %b') }} {{ p.happiness_index|round|int }}{{ ', ' if not loop.last }}{% endfor %}">
       <path d="M0 210 L90 120 L170 170 L290 60 L380 150 L470 90 L600 190 V230 H0Z" fill="#e2d4b6" opacity=".75"/>
       <path d="M290 60 L312 82 L300 80 L290 90 L280 80 L268 84Z" fill="#faf5e9"/>
       <path d="M0 230 C120 196 220 214 320 204 S500 186 600 204 V230Z" fill="#d4c29c" opacity=".8"/>
       {% for y in [50, 110, 170] %}<path d="M40 {{ y }}H560" stroke="#d4c29c" stroke-dasharray="2 6"/>{% endfor %}
-      <polyline class="path" stroke="#9b2c1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="900"
-        points="{% for p in pts %}{{ 80 + loop.index0 * step }},{{ 200 - p.happiness_index * 1.7 }} {% endfor %}"/>
+      {# Every day that was checked in (days without a reliable check-in are skipped) #}
+      <polyline stroke="#5a4a3c" stroke-width="1.6" stroke-linejoin="round" opacity=".7"
+        points="{% for v in n.trend.index %}{% if v is not none %}{{ 80 + loop.index0 * day_width }},{{ 200 - v * 1.7 }} {% endif %}{% endfor %}"/>
+      {% for v in n.trend.index %}{% if v is not none %}<circle cx="{{ 80 + loop.index0 * day_width }}" cy="{{ 200 - v * 1.7 }}" r="2.4" fill="#5a4a3c"/>{% endif %}{% endfor %}
+      {# The check-ups, placed on the day they were taken #}
+      <polyline class="path" stroke="#9b2c1f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="900"
+        points="{% for p in pts %}{{ 80 + n.trend.labels.index(p.taken_on|nice_date('%d %b')) * day_width }},{{ 200 - p.happiness_index * 1.7 }} {% endfor %}"/>
       {% for p in pts %}
-        {% set x = 80 + loop.index0 * step %}{% set y = 200 - p.happiness_index * 1.7 %}
+        {% set day_no = n.trend.labels.index(p.taken_on|nice_date('%d %b')) %}
+        {% set x = 80 + day_no * day_width %}{% set y = 200 - p.happiness_index * 1.7 %}
         <circle cx="{{ x }}" cy="{{ y }}" r="{{ 9 if loop.last else 7 }}" fill="{{ '#9b2c1f' if loop.last else '#faf5e9' }}" stroke="#9b2c1f" stroke-width="2.5"/>
-        <text x="{{ x }}" y="{{ y - 18 }}" text-anchor="middle" font-family="Fraunces, serif" font-weight="600" font-size="17" fill="#2a1d15">{{ p.happiness_index|round|int }}</text>
-        <text x="{{ x }}" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#8b7a66">{{ 'Before' if loop.first else ('After' if loop.last else 'Week ' ~ ((loop.index0 * 14) // 7)) }} · {{ p.taken_on|nice_date('%d %b') }}</text>
+        <text x="{{ x }}" y="{{ y - 16 }}" text-anchor="middle" font-family="Fraunces, serif" font-weight="600" font-size="18" fill="#2a1d15"
+              stroke="#faf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">{{ p.happiness_index|round|int }}</text>
+        <text x="{{ x }}" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#6b5a4a">{{ 'Before' if loop.first else ('After' if loop.last else 'Week ' ~ (day_no // 7)) }} · {{ p.taken_on|nice_date('%d %b') }}</text>
         {% if loop.last %}
           <path d="M{{ x }} {{ y - 34 }}V{{ y - 58 }}" stroke="#5a4a3c" stroke-width="2" stroke-linecap="round"/>
           <path d="M{{ x }} {{ y - 58 }}h18l-5 6 5 6h-18" fill="#b88a3e"/>
         {% endif %}
       {% endfor %}
     </svg>
+    <p class="tiny muted" style="margin:8px 0 0">Thick red line: your check-ups, used for Before and After. &nbsp; Thin line: how each day went.</p>
   {% endif %}
 </section>
 
@@ -95,7 +104,7 @@
 <section class="card mt">
   <div class="row between" style="margin-bottom:10px">
     <h2 style="margin:0">Your month, day by day</h2>
-    <span class="small muted"><span class="swatch c-index"></span> 7-day average &nbsp; ● Check-ups</span>
+    <span class="small muted"><span class="swatch c-index"></span> 7-day average &nbsp; · Each day &nbsp; ○ Check-ups</span>
   </div>
   <div class="chart-box"><canvas id="trend"></canvas></div>
 </section>

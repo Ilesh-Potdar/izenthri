@@ -15,8 +15,8 @@
       <tr><th>Date</th><th>Type</th><th>User</th><th class="r">Score</th><th>What was found</th><th class="r">Time</th></tr>
       {% for r in rows %}
         <tr>
-          <td>{{ r.day|nice_date('%d %b') }}</td>
-          <td>{{ r.kind }}</td>
+          <td style="white-space:nowrap">{{ r.day|nice_date('%d %b') }}</td>
+          <td style="white-space:nowrap">{{ r.kind }}</td>
           <td class="muted">#{{ r.user_id }}</td>
           <td class="r"><span class="pill {{ 'pill-warn' if r.validity_score >= 40 else 'pill-bad' }}">{{ r.validity_score }}</span></td>
           <td class="small">{% for code in r.validity_notes.split(',') if code %}{{ validity_labels[code] }}{{ '; ' if not loop.last }}{% endfor %}</td>
