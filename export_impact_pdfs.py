@@ -89,8 +89,8 @@ PROBLEM_STATEMENT = (
 
 STATS = [
     ("1 in 20", "people in India live with depression", "National Mental Health Survey, NIMHANS 2015-16"),
-    ("85%+", "with common mental disorders get no treatment", "NMHS findings, as reported"),
-    ("51%", "of Indian youth were 'distressed or struggling'", "Sapien Labs, 2023"),
+    ("84.5%", "of people with a mental disorder in India were not getting treatment", "National Mental Health Survey, 2015-16"),
+    ("51%", "of 18-24s in an online India survey were 'distressed or struggling'", "Sapien Labs, 2023"),
     ("66 days", "average time to form a habit, and about half still had not after 84 days", "Lally et al., 2010"),
 ]
 
@@ -122,7 +122,7 @@ CAUSES = [
 
 SOLUTION_STEPS = [
     ("Plan", "Type your hobbies and tap when you're free. Get a week-by-week practice plan made for your hobby, level and goal."),
-    ("Practise", "Sessions sit in your week (and Google Calendar). Missed one? It moves to your next free slot."),
+    ("Practise", "Sessions sit in the free time you chose. Missed one? It moves to your next free slot."),
     ("Check in", "30 seconds each evening, plus a 1-minute check-up every 2 weeks, with honesty checks built in."),
     ("See the truth", "Every 4 weeks: Before vs After Happiness Index, what changed, which hobby helps most, and 3 tips."),
 ]
@@ -132,8 +132,8 @@ SOURCES = [
     "people aged 65 years and older in 16 countries. Nature Medicine, 29, 2233-2240. (Observational; shows association.)",
     "Lally, P., van Jaarsveld, C. H. M., Potts, H. W. W., & Wardle, J. (2010). How are habits formed: Modelling habit "
     "formation in the real world. European Journal of Social Psychology, 40(6), 998-1009.",
-    "NIMHANS (2016). National Mental Health Survey of India, 2015-16. Treatment-gap figure as reported in coverage "
-    "of the survey (theindiaforum.in).",
+    "NIMHANS (2016). National Mental Health Survey of India, 2015-16. Overall treatment gap 84.5% "
+    "(survey summary: mohfw.gov.in; pubmed.gov/32126902).",
     "Sapien Labs (2023), Mental State of the World / India youth findings, as reported by Deloitte India.",
     "Meade, A. W., & Craig, S. B. (2012). Identifying careless responses in survey data. Psychological Methods, 17(3), 437-455.",
     "Topp, C. W., Ostergaard, S. D., Sondergaard, S., & Bech, P. (2015). The WHO-5 Well-Being Index: a systematic "
@@ -351,7 +351,7 @@ def make_document(path):
     story.append(Paragraph("Where the project stands", s["h1"]))
     story.append(Paragraph(
         "Izenthri is <b>fully built, tested and online</b>: a Flask web application with AI personalisation (Google "
-        "Gemini), Google Calendar sync, an admin panel, 22 automated tests and a public GitHub repository. Five complete "
+        "Gemini), an admin panel, 22 automated tests and a public GitHub repository. Five complete "
         "4-week <b>test scenarios</b> (simulated users) produced exactly the expected Before/After results, from a "
         "steady improver to an overcommitted user whose score fell and a careless answerer whose rushed days were "
         "excluded. These scenarios prove the system works; real-world impact will be measured in the pilot.", s["body"]))
@@ -625,7 +625,7 @@ def make_poster(path):
 
     # (b) Results from testing
     x = M + colw + 14
-    section_title(c, x, top, "Proof it works (test scenarios)", 5)
+    section_title(c, x, top, "Tested on 5 simulated users", 5)
     res = scenario_results()
     bh = 105
     base = top - 30 - bh
@@ -681,14 +681,14 @@ def make_poster(path):
     c.drawString(M, FH - 26, "BUILT WITH")
     c.setFillColor(CREAM)
     c.setFont(SANS, 10)
-    c.drawString(M, FH - 42, "Python Flask  ·  SQLite  ·  Google Gemini AI  ·  Google Calendar API  ·  Chart.js  ·  hosted on PythonAnywhere")
+    c.drawString(M, FH - 42, "Python Flask  ·  SQLite  ·  Google Gemini AI  ·  Chart.js  ·  hosted on PythonAnywhere")
     c.setFillColor(GOLD_L)
     c.setFont(SANS_B, 9)
     c.drawString(M, FH - 66, "TEAM")
     c.setFillColor(CREAM)
     c.setFont(SANS, 10)
-    c.drawString(M, FH - 82, "EDI Group 13  ·  IT-B  ·  VIT Pune  ·  2026-27")
-    c.drawString(M, FH - 97, "Guide: Prof. Dr. Ashutosh Kulkarni")
+    c.drawString(M, FH - 82, "Ilesh Potdar  ·  Siddhesh Indalkar  ·  Ishaan Diwakar  ·  Ishaan Karche  ·  Ishaan Soni")
+    c.drawString(M, FH - 97, "EDI Group 13, IT-B, VIT Pune, 2026-27  ·  Guide: Prof. Dr. Ashutosh Kulkarni")
     qr = QrCodeWidget(GITHUB)
     qr.barFillColor = INK
     b = qr.getBounds()

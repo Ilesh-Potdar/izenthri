@@ -14,6 +14,7 @@ if (form) {
   const questionScreens = screens.filter(s => s.dataset.key);
   let current = 0;
   let shownAt = Date.now();
+  let moving = null;                   // the timer that moves to the next question
 
   // Is this screen needed, given the answers so far?
   function isNeeded(screen) {
@@ -46,6 +47,7 @@ if (form) {
   }
 
   function back() {
+    clearTimeout(moving);
     let i = current - 1;
     while (i > 0 && !isNeeded(screens[i])) i--;
     show(Math.max(i, 0));
@@ -59,7 +61,8 @@ if (form) {
         timer.value = Math.max((Date.now() - shownAt) / 1000, 0.1).toFixed(1);
         timer.dataset.timed = "yes";
       }
-      setTimeout(next, 260);           // a short pause so the user sees their choice
+      clearTimeout(moving);            // a fast double tap must not skip a question
+      moving = setTimeout(next, 260);  // a short pause so the user sees their choice
     });
     screen.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", next));
     screen.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", back));

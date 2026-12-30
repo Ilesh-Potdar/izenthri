@@ -33,9 +33,9 @@ In practice, three things go wrong:
   and covered people aged 65+, so it shows a link, not cause and effect, and not specifically for young people.
   **This is exactly the gap Izenthri fills:** it measures the effect for *each individual user*, before and after.
 - **Young people in India are under strain.** India's National Mental Health Survey (NIMHANS, 2015–16)
-  found that about **1 in 20 people** had depression, and experts citing it report that **over 85%** of people
-  with common mental disorders receive no treatment. A 2023 Sapien Labs study reported that about half of
-  Indian youth were "distressed or struggling" (a different, non-clinical measure).
+  found that about **1 in 20 people** had depression, and that **84.5%** of people with a
+  mental disorder were not getting treatment. In a 2023 online survey by Sapien Labs, **51%** of 18-24 year olds
+  (English-speaking, internet users) were "distressed or struggling" (not a clinical diagnosis).
 - **Prevention and self-care are under-served.** Most help is aimed at people who are already unwell.
   Few simple, free tools help healthy young people *build* well-being habits and *see* whether they work.
 
@@ -57,12 +57,12 @@ In practice, three things go wrong:
 ## 4. Our solution (what Izenthri does)
 
 1. **Plan:** the user types their hobbies (up to 3), taps when they're free, and gets a week-by-week
-   practice plan made for their hobby, level and goal (AI with a built-in fallback). Optional Google Calendar sync.
+   practice plan made for their hobby, level and goal (AI with a built-in fallback). Google Calendar sync is coded but not connected yet.
 2. **Keep going:** missed sessions are rescheduled automatically. A 30-second daily check-in, a streak and
    a coach note keep the user engaged during the difficult first weeks.
 3. **Measure honestly:**
    - Daily check-in (4–7 taps) and a 2-week check-up built on validated scales:
-     **WHO-5 Well-Being Index**, **Cantril ladder**, and items adapted from **SPANE** and **SWLS** research.
+     **WHO-5 Well-Being Index**, **Cantril ladder**, plus our own short statements about each hobby.
    - A **Happiness Index (0–100)** split into **Happiness, Satisfaction and Motivation**.
    - **Honesty checks** (attention checks, contradictions, rushing, app-vs-answer mismatch) so careless or
      faked answers don't distort the result.
@@ -156,8 +156,8 @@ their well-being.
   habit formation in the real world. *European Journal of Social Psychology*, 40(6), 998–1009.
   https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit
 - NIMHANS (2016). National Mental Health Survey of India 2015–16; summary and treatment-gap coverage:
-  https://www.theindiaforum.in/health/transition-adulthood-and-mental-health-challenges-faced-indian-adolescents
+  https://www.pubmed.gov/32126902/
 - Sapien Labs: Indian youth mental health findings (2023), as reported by Deloitte India:
   https://www2.deloitte.com/in/en/pages/life-sciences-and-healthcare/articles/time-to-care/A-majority-of-Indian-youth-have-poor-mental-health-and-it-is-affecting-their-productivity.html
-- WHO-5 Well-Being Index, Cantril ladder, SPANE and SWLS: see `docs/01-happiness-index-research.md`.
+- WHO-5 Well-Being Index and Cantril ladder: see `docs/01-happiness-index-research.md`.
 - United Nations, SDG 3, Target 3.4: https://sdgs.un.org/goals/goal3

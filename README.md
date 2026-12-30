@@ -18,7 +18,7 @@ happier. Full problem statement, evidence and impact metrics: [docs/04-purpose-a
 | Area | What it does |
 |---|---|
 | Setup in 4 steps | Type hobbies as tags ("guitar, running" = 2 hobbies) → goal, level, time (defaults pre-filled) → tap free-time blocks → review plan |
-| Personal plans | Each session gets a real practice step for that hobby, level and goal (Gemini AI, or the built-in hobby library for 18 hobby types) |
+| Personal plans | Each session gets a real practice step for that hobby, level and goal (Gemini AI, or the built-in hobby library for 19 hobby types) |
 | Missed sessions | "Missed" (or answering "No" in the check-in) moves the session to the next free slot |
 | Daily check-in | 4–7 taps, one question per screen, wording personalised to each hobby |
 | 2-week check-up | ~1 minute every 14 days: WHO-5 well-being index, Cantril ladder, 3 statements per hobby. Day 0 = Before score |
@@ -108,7 +108,7 @@ izenthri/
 ├── schema.sql          the 10 tables
 ├── questions.py        every question and answer scale
 ├── scoring.py          Happiness Index formulas + validity checks
-├── hobby_library.py    built-in knowledge of 18 hobby types (plans, question wording)
+├── hobby_library.py    built-in knowledge of 19 hobby types (plans, question wording)
 ├── scheduler.py        places sessions in free time, reschedules missed ones
 ├── ai.py               Gemini: question wording, plans, coach notes, report story (with offline fallbacks)
 ├── calendar_sync.py    Google Calendar sign-in and events
